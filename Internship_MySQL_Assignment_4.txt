@@ -1,0 +1,132 @@
+CREATE TABLE orders(
+	order_id INT PRIMARY KEY,
+	customer_id INT,
+	order_date DATE,
+	item VARCHAR(25),
+   	total_amount DECIMAL(10,2));
+
+INSERT INTO orders(order_id,customer_id,order_date,item,total_amount) VALUES
+(1,101,"2025-09-11","Keyboard",2000),
+(2,102,"2025-09-12","Monitor",5490),
+(3,103,"2025-09-13","Mouse",1900),
+(4,104,"2025-09-14","Keyboard",2020),
+(5,105,"2025-09-15","Mousepad",2345);
+
+--SELECT ALL
+SELECT * FROM orders;
+
+--WHERE CLAUSE
+SELECT * FROM orders
+WHERE item = "Keyboard";
+
+--LOGICAL OPERATORS
+SELECT * FROM orders
+WHERE total_amount > 2000 AND item = "Monitor";
+
+SELECT * FROM orders
+WHERE total_amount > 2000 OR item = "Monitor";
+
+SELECT * FROM orders
+WHERE NOT item = "Keyboard";
+
+--ORDER BY
+SELECT * FROM orders
+ORDER BY total_amount DESC;
+
+SELECT * FROM orders
+ORDER BY item;
+
+--AGGREGATE FUNCTION
+SELECT SUM(total_amount) FROM orders;
+
+SELECT AVG(total_amount) FROM orders;
+
+SELECT COUNT(total_amount) FROM orders;
+
+--IN / NOT IN
+SELECT order_id,customer_id,item,total_amount FROM orders
+WHERE item IN ("Mousepad");
+
+SELECT order_id,customer_id,item,total_amount FROM orders
+WHERE item NOT IN ("Keyboard");
+
+CREATE TABLE payments (
+	payment_id INT PRIMARY KEY,
+	mode VARCHAR(25),
+	order_id INT,
+    	payment_date DATE,
+    	amount DECIMAL(10,2)
+);
+
+INSERT INTO payments(payment_id,mode,order_id,payment_date,amount) VALUES
+(901,"Online",1,"2025-09-11",2000),
+(902,"Cash",2,"2025-09-12",5490),
+(903,"Online",3,"2025-09-13",1900),
+(904,"Cash",4,"2025-09-14",2020),
+(905,"Online",5,"2025-09-15",2345);
+
+--GROUP BY
+SELECT * FROM Payments
+WHERE amount > 2000
+GROUP BY mode;
+
+--HAVING CLUSE
+SELECT mode, COUNT(mode) FROM Payments
+GROUP BY mode
+HAVING mode = "Online";
+
+--BETWEEN
+SELECT payment_id,mode,amount FROM Payments
+WHERE amount BETWEEN 2000 AND 5000;
+
+
+ADVANCE QUERIES
+
+--INNER JOIN
+SELECT o.order_id,o.customer_id,o.item,p.mode,o.total_amount 
+FROM orders AS o
+JOIN Payments AS p 
+ON o.order_id = p.order_id;
+
+--LEFT JOIN
+SELECT *
+FROM orders AS o
+LEFT JOIN Payments AS p 
+ON o.order_id = p.order_id;
+
+--RIGHT JOIN
+SELECT *
+FROM orders AS o
+RIGHT JOIN Payments AS p 
+ON o.order_id = p.order_id;
+
+--FULL OUTER JOIN
+SELECT *
+FROM orders AS o
+LEFT JOIN Payments AS p 
+ON o.order_id = p.order_id
+UNION
+SELECT *
+FROM orders AS o
+RIGHT JOIN Payments AS p 
+ON o.order_id = p.order_id;
+
+--SUB-QUERY
+SELECT * 
+FROM orders AS o
+JOIN Payments AS p 
+ON o.order_id = p.order_id
+WHERE total_amount >= (SELECT AVG(total_amount) FROM orders);
+
+--CASE STATEMENT
+SELECT o.order_id,o.customer_id,p.mode,o.total_amount,
+CASE
+    WHEN total_amount >5100 THEN "PREMIUM_CUSTOMER"
+    WHEN total_amount >=2300 THEN "AVERAGE_CUSTOMER"
+    WHEN total_amount >=2000 THEN "NORMAL_CUSTOMER"
+    ELSE "REGULAR_CUSTOMER" 
+END AS Customer_Category
+FROM orders AS o
+JOIN Payments AS p 
+ON o.order_id = p.order_id;
+
